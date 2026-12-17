@@ -1,0 +1,16 @@
+groups:
+  - name: shop
+    rules:
+      - alert: ShopTargetDown
+        expr: up{job="shop"} == 0
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} недоступен для Prometheus"
+      - alert: GatewayCatalogCircuitOpen
+        expr: circuit_breaker_state{service="catalog-service"} == 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "Circuit breaker каталога открыт"

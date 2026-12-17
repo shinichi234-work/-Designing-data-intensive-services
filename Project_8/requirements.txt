@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+sqlalchemy[asyncio]
+asyncpg
+aiokafka
+grpcio
+grpcio-tools
+httpx
+prometheus-client
+pybreaker
+opentelemetry-sdk>=1.38,<2
+opentelemetry-exporter-otlp-proto-grpc>=1.38,<2
+opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-httpx
+opentelemetry-instrumentation-grpc

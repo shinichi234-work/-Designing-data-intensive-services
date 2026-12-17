@@ -1,0 +1,54 @@
+replicaCount: 2
+
+image:
+  repository: project8-catalog
+  tag: dev
+  pullPolicy: Never
+
+config:
+  appEnv: dev
+  logLevel: INFO
+  tracingEnabled: "false"
+
+database:
+  secretName: postgres-secret
+  secretKey: DATABASE_URL
+
+service:
+  type: ClusterIP
+  httpPort: 8002
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  host: shop.local
+  path: /api/catalog(/|$)(.*)
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 60
+  scaleDownStabilizationSeconds: 60
+
+probes:
+  startup:
+    failureThreshold: 30
+    periodSeconds: 2
+  readiness:
+    periodSeconds: 5
+  liveness:
+    periodSeconds: 10
+    failureThreshold: 3
+
+seed:
+  enabled: true

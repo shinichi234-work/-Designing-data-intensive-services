@@ -1,0 +1,45 @@
+{
+  "uid": "shop-m7",
+  "title": "Интернет-магазин — модуль 7",
+  "schemaVersion": 39,
+  "time": {"from": "now-15m", "to": "now"},
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Запросы в секунду (RPS) по сервисам",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "sum by (instance) (rate(http_requests_total[30s]))", "legendFormat": "{{instance}}"}]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Задержка p95, мс",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "1000 * histogram_quantile(0.95, sum by (instance, le) (rate(http_request_duration_seconds_bucket[30s])))", "legendFormat": "{{instance}}"}]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Доля ответов 5xx, %",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 7, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "100 * (sum(rate(http_requests_total{status=~\"5..\"}[30s])) or vector(0)) / clamp_min(sum(rate(http_requests_total[30s])), 0.001)", "legendFormat": "5xx"}]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Нагрузка: запросы в работе",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 7, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "http_requests_in_flight", "legendFormat": "{{instance}}"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Доступность экземпляров (1 = UP)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "up{job=\"shop\"}", "legendFormat": "{{instance}}"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Circuit breaker: 0 закрыт / 1 пробный / 2 открыт",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "circuit_breaker_state", "legendFormat": "{{service}}"}]
+    }
+  ]
+}

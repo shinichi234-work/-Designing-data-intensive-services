@@ -1,0 +1,59 @@
+name: module-8
+
+on:
+  pull_request:
+    paths:
+      - Project_8/**
+      - .github/workflows/module8.yml
+  push:
+    branches:
+      - main
+    paths:
+      - Project_8/**
+      - .github/workflows/module8.yml
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: azure/setup-helm@v4
+      - name: Run tests
+        run: python -m unittest discover -s Project_8/tests
+      - name: Compile Python
+        run: python -m compileall -q Project_8
+      - name: Render Kubernetes resources
+        run: kubectl kustomize Project_8/kubernetes > rendered.yaml
+      - name: Validate Helm chart
+        run: |
+          helm lint Project_8/helm/catalog
+          helm template catalog Project_8/helm/catalog -n highload > rendered-helm.yaml
+
+  build:
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ddia-catalog-service" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: Project_8
+          build-args: SERVICE=catalog
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }}
